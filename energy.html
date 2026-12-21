@@ -1,0 +1,16 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="common.css">
+<style>svg{width:100%;height:auto;display:block}.lab{font-family:Georgia,serif;font-size:11px;fill:var(--muted);letter-spacing:1px}.empty{text-align:center;color:var(--muted);font-size:13px;padding:8px 0 2px}</style></head><body>
+<h1><span>energy tracker</span></h1><div class="sub" id="range"></div>
+<div class="card"><svg id="c" viewBox="0 0 340 170"></svg><div class="empty" id="e"></div></div>
+<script src="data.js"></script>
+<script>
+const pts=(DATA.energy||[]).slice(-30);const W=340,H=170,L=70,R=12,T=14,B=26;
+const y=v=>T+(5-v)*(H-T-B)/4,x=i=>pts.length<2?(L+W-R)/2:L+i*(W-L-R)/(pts.length-1);
+let s=`<rect x="${L-6}" y="${T-8}" width="${W-L-R+12}" height="${H-T-B+16}" rx="10" fill="var(--band)"/>`;
+[[5,"HIGH"],[3,"MEDIUM"],[1,"LOW"]].forEach(([v,t])=>{s+=`<text class="lab" x="4" y="${y(v)+4}">${t}</text><line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="3 4"/>`});
+if(pts.length){s+=`<polyline fill="none" stroke="#EBA9BC" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((p,i)=>x(i)+","+y(p.v)).join(" ")}"/>`;
+pts.forEach((p,i)=>s+=`<circle cx="${x(i)}" cy="${y(p.v)}" r="3.5" fill="#EBA9BC"/>`);
+const f=d=>{const[a,m,dd]=d.split("-");return +m+"."+ +dd};s+=`<text class="lab" x="${L}" y="${H-6}">${f(pts[0].d)}</text><text class="lab" text-anchor="end" x="${W-R}" y="${H-6}">${f(pts[pts.length-1].d)}</text>`;
+document.getElementById("range").textContent="last 30 days";}else{document.getElementById("e").textContent="에너지를 1~5로 보내면 여기에 그려져요";document.getElementById("range").textContent="last 30 days";}
+document.getElementById("c").innerHTML=s;
+</script></body></html>
